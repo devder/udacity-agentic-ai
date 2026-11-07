@@ -2,10 +2,11 @@ import datetime
 from typing import Any, Dict, List, Optional
 from enum import Enum
 from IPython.display import Markdown, display
+import anthropic
 
-class OpenAIModels(str, Enum):
-    GPT_4O_MINI = "gpt-4o-mini"
-    GPT_41_MINI = "gpt-4.1-mini"
+class ClaudeModels(str, Enum):
+    SONNET = "claude-sonnet-5-5"
+    HAIKU = "claude-haiku-5-5"
 
 # Helper function to display responses as Markdown, horizontally
 def display_responses(*args):
@@ -22,28 +23,31 @@ def display_responses(*args):
     markdown_string += "</tr></table>"
     display(Markdown(markdown_string))
 
-def get_completion(system_prompt, user_prompt, model="gpt-4.1-mini", client = None):
+def get_completion(system_prompt, user_prompt, model=ClaudeModels.SONNET, client = None):
     """
-    Function to get a completion from the OpenAI API.
+    Function to get a completion from the Claude API.
     Args:
         system_prompt: The system prompt
         user_prompt: The user prompt
-        model: The model to use (default is gpt-4.1-mini)
+        model: The model to use (default is claude-sonnet-5-5)
     Returns:
         The completion text
     """
+    system_kwargs = {"system": system_prompt} if system_prompt is not None else {}
     try:
-        response = client.chat.completions.create(
+        response = client.beta.messages.create(
             model=model,
-            messages=[
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
-            ],
-            temperature=0.7,
+            max_tokens=16000,
+            messages=[{"role": "user", "content": user_prompt}],
+            betas=["server-side-fallback-2026-07-01"],
+            fallbacks="default",
+            **system_kwargs
         )
-        return response.choices[0].message.content
-    except Exception as e:
+    except (anthropic.APIStatusError, anthropic.APIConnectionError) as e:
         return f"An error occurred: {e}"
+    if response.stop_reason == "refusal":
+        return "The model declined this request."
+    return "".join(block.text for block in response.content if block.type == "text")
 
     
 def get_sales_data(products: Optional[List[str]] = None) -> List[Dict[str, Any]]:
