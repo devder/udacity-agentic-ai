@@ -33,3 +33,18 @@
   - Consistency & Persona Adherence: Is the agent staying within its defined role?
   - Robustness Testing: Assess resilience against adversarial attacks. This is critical if the agent handles sensitive information or could cause harm.
   - Simple Metrics: Easy-to-implement measures like median response length are good for evaluating and monitoring language models for improved usability and cost efficiency.
+
+### CoT Prompting
+
+- Types of CoT prompting:
+  - Zero-shot CoT: The model is prompted to generate a chain of thought without any examples. In its simplest form, the model is asked to "think step by step" before providing an answer.
+  - Few-shot CoT: The model is provided with a few examples of reasoning steps before being asked to solve a new problem.
+  - Self-consistency: The model generates multiple reasoning paths and selects the most consistent answer.
+
+### ReAct Prompting
+
+- ReAct prompting involves instructing the model to reason and act in a structured manner. The model is prompted to first reason about the problem, then take an action based on that reasoning, and finally reflect on the outcome of that action.
+- The core of ReAct is its iterative loop:
+  - Thought: The model internally reasons and plans the next specific step required.
+  - Action: Based on its plan, the model specifies using an external tool, which an orchestrator program executes.
+  - Observation: After receiving results from the executed action, it provides new info for the next thought.
